@@ -46,7 +46,7 @@ path = os.path.join(mgr_dir, "config.ini")
 
 # Always asserted (launcher depends on it); the rest are set-if-absent so
 # hand edits are respected on re-runs.
-ALWAYS = {"network_mode": "personal_cloud"}
+ALWAYS = {"network_mode": os.environ.get("MANAGER_NETWORK_MODE", "personal_cloud")}
 DEFAULTS = {
     "security_level": "normal",
     "use_uv": "True",

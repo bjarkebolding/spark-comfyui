@@ -45,7 +45,13 @@ cd "$INSTALL_DIR"
 UV="$(command -v uv || true)"
 INSTALLER="pip"
 [[ -n "$UV" ]] && INSTALLER="uv"
+ONLINE=1
+timeout 5 python -c 'import socket; socket.create_connection(("pypi.org", 443), 4).close()' 2>/dev/null || ONLINE=0
 py_install() {
+  if (( ! ONLINE )); then
+    [[ -n "$UV" ]] && "$UV" pip install -q --offline --python "$VENV_DIR/bin/python" "$@" </dev/null
+    return
+  fi
   if [[ -n "$UV" ]]; then
     "$UV" pip install -q --python "$VENV_DIR/bin/python" "$@" </dev/null && return 0
     warn "uv could not install this set — retrying the same set with pip"
@@ -61,7 +67,9 @@ py_install() {
 #    It lives under the bind-mounted user dir, so it is asserted at run
 #    time, never baked into the image.
 log "Manager config"
-python /opt/spark/manager-config.py apply \
+(( ONLINE )) || info "offline: using cached packages only, Manager in offline mode"
+MANAGER_NETWORK_MODE="$( (( ONLINE )) && echo personal_cloud || echo offline )" \
+  python /opt/spark/manager-config.py apply \
   || warn "Manager config apply failed — continuing, Manager may be gated"
 
 # 2. Registry node list. custom_nodes is bind-mounted, so a node set cannot
@@ -157,6 +165,8 @@ else
     done
     if (( ${#node_todo[@]} == 0 )); then
       info "${#node_entries[@]} listed node(s) already present — nothing to install"
+    elif (( ! ONLINE )); then
+      info "offline: ${#node_todo[@]} listed node(s) left for the next online start"
     else
       info "reconciling ${#node_todo[@]} of ${#node_entries[@]} listed node(s) via cm-cli"
       # One call per entry so a failure names the node instead of hiding in a

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  spark-comfyui.sh — ComfyUI on NVIDIA DGX Spark (GB10 Grace Blackwell)
-#  Version 2026.11.29 | License: MIT
+#  Version 2026.11.29.1 | License: MIT
 # =============================================================================
 #  Runs ComfyUI in a hardened container tuned for the Spark's aarch64 CPU,
 #  sm_121 GPU and 128 GB unified memory. One script for the whole lifecycle;
@@ -144,7 +144,7 @@ set -euo pipefail
 # Date versioning (CalVer): YYYY.MM.DD, with .N appended for a second
 # behavior-changing release on the same day. Bumped in the same push as any
 # behavior change (pushing to main IS releasing); docs-only pushes don't bump.
-VERSION="2026.11.29"
+VERSION="2026.11.29.1"
 
 # ----------------------------- Configuration --------------------------------
 # Everything is self-contained under the directory this script lives in, so
@@ -1210,9 +1210,9 @@ cmd_status() {
   for ci in "${!RESOLVED_ENTRIES[@]}"; do
     [[ "${RESOLVED_ENTRIES[$ci]}" == user ]] && cfg="${RESOLVED_PATHS[$ci]}/__manager/config.ini"
   done
-  [[ -f "$cfg" ]] && grep -q 'network_mode *= *personal_cloud' "$cfg" \
-    && echo "  Manager: network_mode = personal_cloud" \
-    || echo "  Manager: personal_cloud NOT set"
+  local nm=""
+  [[ -f "$cfg" ]] && nm="$(sed -n 's/^network_mode *= *//p' "$cfg" | head -1)"
+  echo "  Manager: network_mode = ${nm:-not set}"
 
   # Where the container will find content. Always shown: it is the answer to
   # "which paths am I actually using", and with MOUNTS_CONF pointing at a
