@@ -70,7 +70,7 @@ ARG SAGE_REF=d1a57a546c3d395b1ffcbeecc66d81db76f3b4b5
 # still makes pip verify the exact bytes; that also pins the platform tag,
 # so a future Python bump fails the build loudly instead of silently
 # resolving some other wheel.
-ARG ORT_WHEEL_URL=https://files.pythonhosted.org/packages/fa/96/1be0b9711a614861fbf5c0c85c4da3aa2321f9da0b4734a717eb606f70ab/onnxruntime_gpu-1.29.0-cp312-cp312-manylinux_2_34_aarch64.whl#sha256=545d2966dd11208bbc98e67be4d92e54ecd793acc45c0532cc7bfd36f50692fa
+ARG ORT_WHEEL_URL=https://files.pythonhosted.org/packages/23/ae/49cf240c83e71385e482b37bfdf592d3c5da5d4736d8d27b4b551f3ca9d9/onnxruntime_gpu-1.32.0-cp312-cp312-manylinux_2_34_aarch64.whl#sha256=44c135429a1a24a5b7fa417dc0164164c34aadc1c6c03273a5b918a1339530f2
 ARG TORCH_CUDA_ARCH_LIST=12.1+PTX
 # There is deliberately NO UID build arg, and adding one is a regression.
 # The image bakes no host identity: it is built as uid 1000 internally and

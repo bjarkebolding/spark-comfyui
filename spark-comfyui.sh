@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  spark-comfyui.sh — ComfyUI on NVIDIA DGX Spark (GB10 Grace Blackwell)
-#  Version 2026.11.15 | License: MIT
+#  Version 2026.11.29 | License: MIT
 # =============================================================================
 #  Runs ComfyUI in a hardened container tuned for the Spark's aarch64 CPU,
 #  sm_121 GPU and 128 GB unified memory. One script for the whole lifecycle;
@@ -144,7 +144,7 @@ set -euo pipefail
 # Date versioning (CalVer): YYYY.MM.DD, with .N appended for a second
 # behavior-changing release on the same day. Bumped in the same push as any
 # behavior change (pushing to main IS releasing); docs-only pushes don't bump.
-VERSION="2026.11.15"
+VERSION="2026.11.29"
 
 # ----------------------------- Configuration --------------------------------
 # Everything is self-contained under the directory this script lives in, so
@@ -165,7 +165,7 @@ BASE_DIR="${BASE_DIR:-$(dirname "$SELF")}"
 # "set by the shell" and "not set at all" are still distinguishable; die() is
 # not defined yet, hence the inline error.
 SETTINGS_CONF="${SETTINGS_CONF:-$BASE_DIR/spark-comfyui.conf}"
-SETTINGS_KEYS="BIND_ADDR PORT SHM_SIZE SPARK_ATTENTION SPARK_RESERVE_VRAM SPARK_BF16 SPARK_BF16_VAE SPARK_STATIC_VRAM"
+SETTINGS_KEYS="BIND_ADDR PORT SHM_SIZE SPARK_ATTENTION SPARK_RESERVE_VRAM SPARK_BF16 SPARK_BF16_VAE SPARK_STATIC_VRAM SPARK_CUDA_MALLOC"
 SETTINGS_FROM_FILE=()
 _load_settings() {
   [[ -f "$SETTINGS_CONF" ]] || return 0
@@ -221,7 +221,7 @@ TORCHAUDIO_VERSION="${TORCHAUDIO_VERSION:-2.11.0}"
 # so a substituted file fails loudly instead of installing silently.
 # Overriding ORT_WHEEL_URL replaces the pin too — re-add a fragment for your
 # own wheel if you want the same guarantee.
-ORT_WHEEL_URL="${ORT_WHEEL_URL:-https://files.pythonhosted.org/packages/fa/96/1be0b9711a614861fbf5c0c85c4da3aa2321f9da0b4734a717eb606f70ab/onnxruntime_gpu-1.29.0-cp312-cp312-manylinux_2_34_aarch64.whl#sha256=545d2966dd11208bbc98e67be4d92e54ecd793acc45c0532cc7bfd36f50692fa}"
+ORT_WHEEL_URL="${ORT_WHEEL_URL:-https://files.pythonhosted.org/packages/23/ae/49cf240c83e71385e482b37bfdf592d3c5da5d4736d8d27b4b551f3ca9d9/onnxruntime_gpu-1.32.0-cp312-cp312-manylinux_2_34_aarch64.whl#sha256=44c135429a1a24a5b7fa417dc0164164c34aadc1c6c03273a5b918a1339530f2}"
 PORT="${PORT:-8188}"
 # Host interface the UI port is published on. Empty is docker's own default:
 # every interface, which is what a headless Spark reached from a laptop needs,
@@ -1648,7 +1648,8 @@ seed_settings_conf() {
 # SPARK_BF16_VAE = 0
 #
 # Also accepted: PORT, SHM_SIZE, SPARK_ATTENTION, SPARK_RESERVE_VRAM,
-# SPARK_BF16, SPARK_STATIC_VRAM. See the README for what each one does.
+# SPARK_BF16, SPARK_STATIC_VRAM, SPARK_CUDA_MALLOC. See the README for what
+# each one does.
 EOF
   info "seeded settings template: $SETTINGS_CONF"
 }
@@ -1921,6 +1922,7 @@ the calling uid, and root would write root-owned files into your content"
     -e SPARK_BF16
     -e SPARK_BF16_VAE
     -e SPARK_STATIC_VRAM
+    -e SPARK_CUDA_MALLOC
     -e SPARK_RESERVE_VRAM
     -e SPARK_ATTENTION
   )

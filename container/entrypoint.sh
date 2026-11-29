@@ -89,6 +89,11 @@ else
       warn "ignoring malformed node-list entry: $line"
       continue
     fi
+    base="${line%/}"; base="${base##*/}"; base="${base%%@*}"; base="${base%.git}"
+    if [[ "${base,,}" == "comfyui-manager" ]]; then
+      info "skipping '$line': ComfyUI-Manager is built into the image (the Manager button in the UI)"
+      continue
+    fi
     node_entries+=("$line")
   done < "$nodes_list"
 
@@ -469,6 +474,9 @@ if [[ "${SPARK_BF16:-1}" == "1" ]]; then
 fi
 if [[ "${SPARK_STATIC_VRAM:-0}" == "1" ]]; then
   extra_flags+=(--disable-dynamic-vram)
+fi
+if [[ "${SPARK_CUDA_MALLOC:-0}" != "1" && " $* " != *" --cuda-malloc "* && " $* " != *" --disable-cuda-malloc "* ]]; then
+  extra_flags+=(--disable-cuda-malloc)
 fi
 # Optional VRAM reserve (GB) kept free for the OS / a co-resident CUDA
 # process. Unset by default (ComfyUI's own default headroom applies); set

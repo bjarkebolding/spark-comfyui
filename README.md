@@ -77,6 +77,7 @@ Set at `run` or `service` time. A variable set in the shell lasts until the cont
 | `SPARK_BF16` | `1` | The bf16 fast path. `0` disables it. |
 | `SPARK_BF16_VAE` | `1` | Keeps the fast path but takes the VAE off bf16 when set to `0`. |
 | `SPARK_STATIC_VRAM` | `0` | `1` disables DynamicVRAM. |
+| `SPARK_CUDA_MALLOC` | `0` | `1` brings back the cudaMallocAsync allocator ComfyUI picks on its own. The native allocator we use instead is 1 to 2 percent faster on heavy work, with identical output. |
 | `SHM_SIZE` | `16g` | The container's `/dev/shm` ceiling. The Spark figure for large tensor transfers. |
 | `PORT` | `8188` | Host port. |
 | `BIND_ADDR` | unset | Host interface the port is published on. Empty is docker's own behaviour and means every interface, because a Spark is a headless box you reach from a laptop. |
@@ -199,7 +200,7 @@ some-node-id@nightly                   # git HEAD
 https://github.com/user/repo.git       # direct clone
 ```
 
-It is the run-time counterpart to the patch list. Patches are a build input baked into the image; custom nodes live in the bind-mounted `custom_nodes` directory, so they can only be reconciled at launch. Manager's own `cm-cli` does the install, which is why every format it understands works here.
+It is the run-time counterpart to the patch list. Patches are a build input baked into the image; custom nodes live in the bind-mounted `custom_nodes` directory, so they can only be reconciled at launch. Manager's own `cm-cli` does the install, which is why every format it understands works here. ComfyUI-Manager itself is already in the image (the Manager button in the UI), so it does not belong in the list; the launch skips it if it is there.
 
 Nodes already on disk are skipped without a network call, so a normal start costs nothing. A node that fails to install warns and the server still starts, and the next start retries it. Removing a line stops future installs; it does not uninstall a node you already have.
 
